@@ -5,6 +5,10 @@
 <p align="center"><strong>Check a runtime permission or ask the user to grant it.</strong></p>
 
 <p align="center">
+  <a href="https://packagist.org/packages/surfacephp/permissions"><img alt="Packagist downloads" src="https://img.shields.io/packagist/dt/surfacephp/permissions?style=flat-square&amp;logo=packagist"></a>
+</p>
+
+<p align="center">
   <a href="#installation">Installation</a> ·
   <a href="#usage">Usage</a> ·
   <a href="src/Permissions.php">PHP API</a> ·
