@@ -15,7 +15,7 @@ static NSDictionary *dispatch(NSString *operation, NSDictionary *payload) {
     } else if ([permission isEqualToString:@"android.permission.ACCESS_FINE_LOCATION"] ||
         [permission isEqualToString:@"android.permission.ACCESS_COARSE_LOCATION"] || [permission isEqualToString:@"location"]) {
         CLAuthorizationStatus status = CLLocationManager.authorizationStatus;
-        granted = status == kCLAuthorizationStatusAuthorizedAlways || status == kCLAuthorizationStatusAuthorizedWhenInUse;
+        granted = status == kCLAuthorizationStatusAuthorizedAlways;
     } else {
         return failure(@"Unsupported macOS permission.");
     }
