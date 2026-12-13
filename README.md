@@ -9,7 +9,8 @@
   <a href="#usage">Usage</a> ·
   <a href="src/Permissions.php">PHP API</a> ·
   <a href="https://github.com/SurfacePHP/surface/blob/main/docs/plugins.md">Plugin guide</a> ·
-  <a href="LICENSE">MIT</a>
+  <a href="LICENSE">MIT</a> ·
+  <a href="#sponsors">Sponsors</a>
 </p>
 
 ## Installation
@@ -38,3 +39,7 @@ Permissions::status('android.permission.CAMERA')->then(function (array $status):
 Both methods return a `Surface\NativeRequest` resolving to `permission`, `granted`, and `shouldShowRationale`. The permission must be declared in the application's manifest (for example by the QR Scanner plugin). This package declares no permissions of its own. `status()` does not prompt; `request()` explicitly invokes Android's runtime permission dialog for a dangerous permission that is not already granted. Other ungranted permissions cannot be requested this way. Android controls denial and future prompt availability; `shouldShowRationale` does not distinguish every denial state. One permission request can be active at a time.
 
 </details>
+
+## Sponsors
+
+**Fully funded by [Layeron](https://layeron.dev).** · [Open Collective](https://opencollective.com/surfacephp) · [Become a sponsor](https://github.com/SurfacePHP/surface#sponsors)
