@@ -25,6 +25,11 @@ composer require surfacephp/permissions
 
 Rebuild your app. [Platform support](https://github.com/SurfacePHP/surface/blob/main/docs/plugin-platforms.md)
 
+The iOS development backend accepts `camera`, `microphone`, `contacts`
+and `notifications`. Provide the corresponding Info.plist usage description
+through `SURFACE_APPLE_<key>` for camera, microphone or contacts.
+`shouldShowRationale` is always false on iOS.
+
 ## Usage
 
 For an app that declares camera access, check the current state without prompting:
