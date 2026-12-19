@@ -52,3 +52,8 @@ Both methods return a `Surface\NativeRequest` resolving to `permission`, `grante
 ## Sponsors
 
 **Fully funded by [Layeron](https://layeron.dev).** · [Open Collective](https://opencollective.com/surfacephp) · [Become a sponsor](https://github.com/SurfacePHP/surface#sponsors)
+
+
+## Desktop support
+
+Windows 10 1903+: checks webcam, microphone, location and contacts via AppCapability. Declare the corresponding package capabilities. Request requires an interactive foreground app; some hosts or capabilities require a UI thread and may reject requests.
