@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PermissionInfo;
+import android.os.Handler;
+import android.os.Looper;
 import dev.surfacephp.app.SurfacePlugin;
 import java.util.Arrays;
 import java.util.function.Consumer;
@@ -11,7 +13,10 @@ import org.json.JSONObject;
 import org.json.JSONException;
 
 public final class Permissions implements SurfacePlugin {
-    private static final int REQUEST_CODE = 4302;
+    private static int serial;
+    private int requestCode;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final Runnable timeout = () -> finish(error("Permission request timed out"));
     private Consumer<JSONObject> pending;
     private String requested;
 
@@ -70,13 +75,12 @@ public final class Permissions implements SurfacePlugin {
             pending = complete;
             requested = permission;
             requester = activity;
+            requestCode = 0x7300 | (++serial & 0xff);
+            ui.postDelayed(timeout, 120_000);
             try {
-                activity.requestPermissions(new String[]{permission}, REQUEST_CODE);
+                activity.requestPermissions(new String[]{permission}, requestCode);
             } catch (RuntimeException failure) {
-                pending = null;
-                requested = null;
-                requester = null;
-                complete.accept(error("Cannot launch permission prompt"));
+                finish(error("Cannot launch permission prompt"));
             }
         } catch (Exception failure) {
             complete.accept(error("Cannot inspect permission"));
@@ -85,18 +89,29 @@ public final class Permissions implements SurfacePlugin {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        if (requestCode != REQUEST_CODE || pending == null) return;
+        if (requestCode != this.requestCode || pending == null) return;
+        if (permissions.length != 1 || grantResults.length != 1 || !requested.equals(permissions[0])) {
+            finish(error("Permission request interrupted"));
+            return;
+        }
+        try {
+            boolean granted = grantResults[0] == PackageManager.PERMISSION_GRANTED
+                && requester.checkSelfPermission(requested) == PackageManager.PERMISSION_GRANTED;
+            finish(result(requested, granted, requester.shouldShowRequestPermissionRationale(requested)));
+        } catch (RuntimeException failure) {
+            finish(error("Cannot inspect permission"));
+        }
+    }
+
+    private void finish(JSONObject result) {
+        if (pending == null) return;
+        ui.removeCallbacks(timeout);
         Consumer<JSONObject> complete = pending;
-        String permission = requested;
-        Activity activity = requester;
         pending = null;
         requested = null;
         requester = null;
-        if (permissions.length != 1 || grantResults.length != 1 || !permission.equals(permissions[0])) {
-            complete.accept(error("Permission request interrupted"));
-            return;
-        }
-        complete.accept(result(permission, grantResults[0] == PackageManager.PERMISSION_GRANTED,
-            activity.shouldShowRequestPermissionRationale(permission)));
+        complete.accept(result);
     }
+
+    @Override public void onHostDestroyed() { finish(error("Permission host destroyed")); }
 }

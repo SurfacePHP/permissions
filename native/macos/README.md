@@ -4,5 +4,8 @@ v1 ABI on macOS 11+; optionally set `SURFACE_MACOS_ARCH`.
 `status` queries camera, microphone and location authorization using native
 frameworks. Android permission identifiers for these are accepted as aliases.
 `shouldShowRationale` is false because macOS has no corresponding API.
-`request` succeeds if already granted; otherwise it explicitly fails until the
-host supports asynchronous authorization prompts.
+`request` returns an asynchronous handle. Poll it from PHP while AppKit
+processes the main queue. The plugin asks only when the current status is
+undetermined. Include `NSCameraUsageDescription`, `NSMicrophoneUsageDescription`
+or `NSLocationUsageDescription` as appropriate. A prompt expires after 120
+seconds. Recheck status after interruption before requesting access again.
